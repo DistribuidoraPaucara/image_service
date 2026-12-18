@@ -12,7 +12,7 @@ from typing import Optional
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, UploadFile, HTTPException, Query, Body
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 from pdf2image import convert_from_bytes
 from PIL import Image
@@ -206,10 +206,11 @@ async def convert_pdf(
                 "data": base64.b64encode(output_data).decode('utf-8')
             })
         else:
-            return FileResponse(
-                io.BytesIO(output_data),
+            # Response con los bytes en memoria (FileResponse espera la ruta de un
+            # archivo en disco: con un BytesIO fallaba siempre con 500).
+            return Response(
+                content=output_data,
                 media_type=f"image/{output_format}",
-                filename=f"document.{output_format}",
                 headers={
                     "Content-Disposition": f'attachment; filename="document.{output_format}"',
                     "X-Image-Size-KB": str(round(output_size_kb, 2)),

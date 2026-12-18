@@ -1,0 +1,5 @@
+# La imagen solo necesita requirements.txt y main.py: todo lo demás queda fuera
+# del contexto de build (más rápido y sin riesgo de copiar secretos).
+*
+!requirements.txt
+!main.py
